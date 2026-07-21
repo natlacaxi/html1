@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlanHTML — Le plan complet pour construire un site HTML</title>
+<meta name="description" content="Référence complète de toutes les structures HTML : du boilerplate débutant aux templates pro. Copiez, collez, construisez.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a1420;
+    --bg-2:#0e1c2c;
+    --grid-line: rgba(79,209,232,0.07);
+    --grid-line-strong: rgba(79,209,232,0.14);
+    --ink:#e8edf4;
+    --ink-dim:#8fa3ba;
+    --ink-faint:#5c7188;
+    --amber:#ffb020;
+    --amber-dim: rgba(255,176,32,0.15);
+    --cyan:#4fd1e8;
+    --cyan-dim: rgba(79,209,232,0.12);
+    --line: rgba(143,163,186,0.18);
+    --panel: #0d1926;
+    --code-bg:#081018;
+    --radius: 3px;
+    --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    --sans: 'Inter', system-ui, sans-serif;
+    --display: 'Space Grotesk', var(--sans);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:
+      repeating-linear-gradient(0deg, var(--grid-line) 0px, var(--grid-line) 1px, transparent 1px, transparent 32px),
+      repeating-linear-gradient(90deg, var(--grid-line) 0px, var(--grid-line) 1px, transparent 1px, transparent 32px),
+      var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.6;
+    min-height:100vh;
+  }
+  ::selection{ background: var(--amber-dim); color: var(--amber); }
+  a{ color:var(--cyan); text-decoration:none; }
+  a:hover{ text-decoration:underline; }
+  code, pre{ font-family:var(--mono); }
+  img{max-width:100%; display:block;}
+
+  /* ===== Layout shell ===== */
+  .shell{
+    display:grid;
+    grid-template-columns: 280px 1fr;
+    min-height:100vh;
+  }
+  @media (max-width: 900px){
+    .shell{ grid-template-columns: 1fr; }
+  }
+
+  /* ===== Sidebar ===== */
+  .sidebar{
+    position:sticky; top:0; height:100vh; overflow-y:auto;
+    border-right:1px solid var(--line);
+    background: linear-gradient(180deg, var(--bg-2), var(--bg));
+    padding:22px 18px 60px;
+  }
+  @media (max-width:900px){
+    .sidebar{
+      position:fixed; z-index:60; left:0; top:0; width:280px; max-width:82vw;
+      transform:translateX(-100%);
+      transition:transform .25s ease;
+      box-shadow:20px 0 40px rgba(0,0,0,.5);
+    }
+    .sidebar.open{ transform:translateX(0); }
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-family:var(--display); font-weight:700; font-size:17px;
+    color:var(--ink); margin-bottom:4px;
+  }
+  .brand .mark{
+    width:26px; height:26px; border:1.5px solid var(--amber); border-radius:3px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--amber); font-size:12px; font-family:var(--mono); font-weight:600;
+    transform:rotate(0deg);
+  }
+  .brand-sub{
+    font-family:var(--mono); font-size:11px; color:var(--ink-faint); letter-spacing:.04em;
+    margin-bottom:22px; padding-left:36px;
+  }
+  .search-wrap{ position:relative; margin-bottom:22px; }
+  .search-wrap input{
+    width:100%; background:var(--panel); border:1px solid var(--line); color:var(--ink);
+    padding:9px 12px 9px 30px; border-radius:var(--radius); font-family:var(--mono); font-size:12.5px;
+    outline:none;
+  }
+  .search-wrap input:focus{ border-color:var(--cyan); }
+  .search-wrap::before{
+    content:"⌕"; position:absolute; left:10px; top:50%; transform:translateY(-50%);
+    color:var(--ink-faint); font-size:14px;
+  }
+  .nav-group{ margin-bottom:20px; }
+  .nav-group-title{
+    font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--amber); margin-bottom:8px; display:flex; align-items:center; gap:8px;
+  }
+  .nav-group-title::after{ content:""; flex:1; height:1px; background:var(--line); }
+  .nav-link{
+    display:flex; align-items:baseline; gap:8px;
+    font-size:13px; color:var(--ink-dim); padding:6px 8px 6px 4px; border-radius:var(--radius);
+    border-left:2px solid transparent;
+  }
+  .nav-link .n{ font-family:var(--mono); font-size:10px; color:var(--ink-faint); min-width:18px; }
+  .nav-link:hover{ color:var(--ink); text-decoration:none; background:rgba(255,255,255,0.03); }
+  .nav-link.active{ color:var(--amber); border-left-color:var(--amber); background:var(--amber-dim); }
+
+  .menu-toggle{
+    display:none; position:fixed; z-index:70; top:16px; left:16px;
+    width:42px; height:42px; border-radius:var(--radius);
+    background:var(--panel); border:1px solid var(--line); color:var(--ink);
+    align-items:center; justify-content:center; font-size:18px;
+  }
+  @media (max-width:900px){ .menu-toggle{ display:flex; } }
+  .scrim{ display:none; }
+  @media (max-width:900px){
+    .scrim.show{ display:block; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:55; }
+  }
+
+  /* ===== Main ===== */
+  main{ padding: 60px clamp(20px, 5vw, 72px) 120px; max-width:1040px; }
+  @media (max-width:900px){ main{ padding-top:88px; } }
+
+  .hero{
+    border:1px solid var(--line); border-radius:6px; padding:clamp(24px,5vw,48px);
+    margin-bottom:64px; position:relative; overflow:hidden;
+    background: linear-gradient(160deg, rgba(79,209,232,0.06), transparent 60%);
+  }
+  .hero::before{
+    content:"01 / STRUCTURE"; position:absolute; top:14px; right:18px;
+    font-family:var(--mono); font-size:10.5px; color:var(--ink-faint); letter-spacing:.1em;
+  }
+  .hero .eyebrow{
+    font-family:var(--mono); font-size:11.5px; color:var(--amber); letter-spacing:.1em;
+    text-transform:uppercase; margin-bottom:14px; display:flex; align-items:center; gap:8px;
+  }
+  .hero .eyebrow::before{ content:""; width:18px; height:1px; background:var(--amber); }
+  .hero h1{
+    font-family:var(--display); font-weight:700; font-size:clamp(30px,5vw,48px); line-height:1.1;
+    letter-spacing:-.01em; max-width:16ch; margin-bottom:18px;
+  }
+  .hero h1 span{ color:var(--cyan); }
+  .hero p{ color:var(--ink-dim); max-width:56ch; font-size:15.5px; margin-bottom:22px; }
+  .hero-stats{ display:flex; gap:28px; flex-wrap:wrap; margin-top:26px; }
+  .hero-stats div{ font-family:var(--mono); }
+  .hero-stats b{ display:block; font-size:22px; color:var(--ink); font-family:var(--display); }
+  .hero-stats span{ font-size:11px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.06em; }
+
+  .level-nav{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .level-pill{
+    font-family:var(--mono); font-size:11.5px; padding:6px 12px; border:1px solid var(--line);
+    border-radius:20px; color:var(--ink-dim);
+  }
+  .level-pill b{ color:var(--amber); }
+
+  section.topic{ margin-bottom:56px; scroll-margin-top:24px; }
+  .topic-head{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:16px;
+    border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:16px;
+  }
+  .topic-head h2{
+    font-family:var(--display); font-weight:700; font-size:22px; color:var(--ink);
+    display:flex; align-items:center; gap:10px;
+  }
+  .topic-index{
+    font-family:var(--mono); color:var(--ink-faint); font-size:13px;
+  }
+  .topic-tag{
+    font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase;
+    padding:4px 8px; border-radius:20px; white-space:nowrap; margin-top:2px;
+  }
+  .tag-debutant{ color:#7ee787; background:rgba(126,231,135,0.1); border:1px solid rgba(126,231,135,.3); }
+  .tag-intermediaire{ color:var(--cyan); background:var(--cyan-dim); border:1px solid rgba(79,209,232,.3); }
+  .tag-pro{ color:var(--amber); background:var(--amber-dim); border:1px solid rgba(255,176,32,.35); }
+
+  .topic p.desc{ color:var(--ink-dim); margin-bottom:16px; max-width:70ch; font-size:14.5px; }
+
+  .snippet-block{
+    border:1px solid var(--line); border-radius:6px; overflow:hidden; background:var(--code-bg);
+    margin-bottom:14px;
+  }
+  .snippet-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:8px 12px; background:var(--panel); border-bottom:1px solid var(--line);
+    font-family:var(--mono); font-size:11px; color:var(--ink-faint);
+  }
+  .snippet-bar .fname{ display:flex; align-items:center; gap:8px; }
+  .snippet-bar .dots{ display:flex; gap:5px; }
+  .snippet-bar .dots span{ width:7px; height:7px; border-radius:50%; background:var(--ink-faint); opacity:.4; }
+  .snippet-actions{ display:flex; gap:8px; }
+  .btn{
+    font-family:var(--mono); font-size:11px; color:var(--ink-dim); background:transparent;
+    border:1px solid var(--line); padding:5px 10px; border-radius:var(--radius); cursor:pointer;
+    display:inline-flex; align-items:center; gap:6px; transition:.15s;
+  }
+  .btn:hover{ border-color:var(--cyan); color:var(--cyan); }
+  .btn.copied{ border-color:#7ee787; color:#7ee787; }
+  .btn-amber{ border-color:var(--amber); color:var(--amber); }
+  .btn-amber:hover{ background:var(--amber-dim); }
+  pre.code{
+    margin:0; padding:16px 18px; overflow-x:auto; font-size:12.8px; line-height:1.65; color:#c9d6e3;
+  }
+  pre.code .tag{ color:#4fd1e8; }
+  pre.code .attr{ color:#ffb020; }
+  pre.code .str{ color:#7ee787; }
+  pre.code .cmt{ color:var(--ink-faint); font-style:italic; }
+
+  .notes{
+    display:grid; gap:10px; margin-top:14px;
+  }
+  .note{
+    display:flex; gap:10px; font-size:13px; color:var(--ink-dim); padding:10px 12px;
+    border:1px solid var(--line); border-radius:var(--radius); background:rgba(255,255,255,0.015);
+  }
+  .note .k{ font-family:var(--mono); color:var(--cyan); white-space:nowrap; }
+
+  .props-grid{
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap:10px; margin-top:14px;
+  }
+  .prop-card{
+    border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; background:rgba(255,255,255,0.015);
+  }
+  .prop-card code{ color:var(--amber); font-size:12.5px; }
+  .prop-card p{ color:var(--ink-dim); font-size:12.5px; margin-top:6px; }
+
+  .template-grid{
+    display:grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:16px;
+  }
+  .template-card{
+    border:1px solid var(--line); border-radius:6px; padding:18px; background:var(--panel);
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .template-card h3{ font-family:var(--display); font-size:16px; }
+  .template-card p{ color:var(--ink-dim); font-size:13px; flex:1; }
+  .template-card .btn{ align-self:flex-start; }
+
+  footer{
+    border-top:1px solid var(--line); padding:40px clamp(20px,5vw,72px); text-align:center;
+    color:var(--ink-faint); font-family:var(--mono); font-size:12px;
+    grid-column: 1/-1;
+  }
+
+  /* Preview modal */
+  .modal-overlay{
+    display:none; position:fixed; inset:0; background:rgba(4,8,14,0.85); z-index:100;
+    align-items:center; justify-content:center; padding:24px;
+    backdrop-filter: blur(3px);
+  }
+  .modal-overlay.show{ display:flex; }
+  .modal{
+    width:min(1000px,100%); height:min(720px,88vh); background:#fff; border-radius:8px; overflow:hidden;
+    border:1px solid var(--line); display:flex; flex-direction:column;
+    box-shadow:0 30px 80px rgba(0,0,0,.6);
+  }
+  .modal-bar{
+    background:var(--panel); color:var(--ink-dim); padding:10px 16px; display:flex; justify-content:space-between;
+    align-items:center; font-family:var(--mono); font-size:12px; border-bottom:1px solid var(--line);
+  }
+  .modal-bar button{ background:none; border:none; color:var(--ink-dim); cursor:pointer; font-size:16px; }
+  .modal iframe{ flex:1; border:none; width:100%; }
+
+  h2 .n{ color: var(--ink-faint); font-weight:400; }
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-thumb{ background:var(--line); border-radius:8px; }
+  ::-webkit-scrollbar-track{ background:transparent; }
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le sommaire">☰</button>
+<div class="scrim" id="scrim"></div>
+
+<div class="shell">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="mark">&lt;/&gt;</span> PlanHTML</div>
+    <div class="brand-sub">le plan complet de vos pages</div>
+
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Filtrer les sections…">
+    </div>
+
+    <nav>
+      <div class="nav-group">
+        <div class="nav-group-title">Débutant</div>
+        <a class="nav-link" href="#boilerplate"><span class="n">01</span> Structure de base</a>
+        <a class="nav-link" href="#semantique"><span class="n">02</span> Balises sémantiques</a>
+        <a class="nav-link" href="#texte"><span class="n">03</span> Texte & typographie</a>
+        <a class="nav-link" href="#listes"><span class="n">04</span> Listes</a>
+        <a class="nav-link" href="#liens"><span class="n">05</span> Liens & navigation</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">Intermédiaire</div>
+        <a class="nav-link" href="#medias"><span class="n">06</span> Images & médias</a>
+        <a class="nav-link" href="#tableaux"><span class="n">07</span> Tableaux</a>
+        <a class="nav-link" href="#formulaires"><span class="n">08</span> Formulaires</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">Mise en page</div>
+        <a class="nav-link" href="#flexbox"><span class="n">09</span> Flexbox</a>
+        <a class="nav-link" href="#grid"><span class="n">10</span> CSS Grid</a>
+        <a class="nav-link" href="#responsive"><span class="n">11</span> Responsive design</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">Niveau pro</div>
+        <a class="nav-link" href="#seo"><span class="n">12</span> SEO & meta tags</a>
+        <a class="nav-link" href="#accessibilite"><span class="n">13</span> Accessibilité</a>
+        <a class="nav-link" href="#templates"><span class="n">14</span> Templates complets</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main>
+    <div class="hero">
+      <div class="eyebrow">Référence HTML — FR</div>
+      <h1>Toutes les structures HTML, <span>d'un seul plan.</span></h1>
+      <p>Un site de référence pour construire n'importe quelle page : du boilerplate minimal aux templates complets prêts à l'emploi. Chaque bloc se copie, se colle, s'adapte — que vous débutiez ou que vous mainteniez un projet en production.</p>
+      <div class="level-nav">
+        <span class="level-pill"><b>14</b> chapitres</span>
+        <span class="level-pill"><b>60+</b> extraits copiables</span>
+        <span class="level-pill"><b>3</b> niveaux : débutant → pro</span>
+      </div>
+    </div>
+
+    <!-- 01 BOILERPLATE -->
+    <section class="topic" id="boilerplate">
+      <div class="topic-head">
+        <h2><span class="n">01</span> Structure de base</h2>
+        <span class="topic-tag tag-debutant">Débutant</span>
+      </div>
+      <p class="desc">Le squelette minimal que doit contenir chaque page HTML5. C'est le point de départ de tout site.</p>
+
+      <div class="snippet-block">
+        <div class="snippet-bar">
+          <div class="fname"><span class="dots"><span></span><span></span><span></span></span> boilerplate.html</div>
+          <div class="snippet-actions">
+            <button class="btn copy-btn">⧉ Copier</button>
+          </div>
+        </div>
+        <pre class="code"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Titre de la page&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+  &lt;h1&gt;Bonjour le monde&lt;/h1&gt;
+
+  &lt;script src="script.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <div class="notes">
+        <div class="note"><span class="k">&lt;!DOCTYPE html&gt;</span> Indique au navigateur d'utiliser HTML5. Toujours en première ligne.</div>
+        <div class="note"><span class="k">lang="fr"</span> Définit la langue du document : aide les lecteurs d'écran et le SEO.</div>
+        <div class="note"><span class="k">viewport</span> Rend la page adaptable aux écrans mobiles — indispensable en responsive.</div>
+        <div class="note"><span class="k">&lt;script&gt;</span> Placé en fin de &lt;body&gt; pour ne pas bloquer l'affichage.</div>
+      </div>
+    </section>
+
+    <!-- 02 SEMANTIQUE -->
+    <section class="topic" id="semantique">
+      <div class="topic-head">
+        <h2><span class="n">02</span> Balises sémantiques</h2>
+        <span class="topic-tag tag-debutant">Débutant</span>
+      </div>
+      <p class="desc">La charpente d'une page moderne : chaque zone porte un sens précis, ce qui aide le SEO et l'accessibilité.</p>
+
+      <div class="snippet-block">
+        <div class="snippet-bar">
+          <div class="fname"><span class="dots"><span></span><span></span><span></span></span> layout-semantique.html</div>
+          <div class="snippet-actions"><button class="btn copy-btn">⧉ Copier</button></div>
+        </div>
+        <pre class="code"><code>&lt;body&gt;
+  &lt;header&gt;
+    &lt;h1&gt;Nom du site&lt;/h1&gt;
+    &lt;nav&gt;
+      &lt;ul&gt;
+        &lt;li&gt;&lt;a href="#"&gt;Accueil&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="#"&gt;À propos&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="#"&gt;Contact&lt;/a&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/nav&gt;
+  &lt;/header&gt;
+
+  &lt;main&gt;
+    &lt;section&gt;
+      &lt;h2&gt;Titre de section&lt;/h2&gt;
+      &lt;article&gt;
+        &lt;h3&gt;Titre de l'article&lt;/h3&gt;
+        &lt;p&gt;Contenu autonome, réutilisable ailleurs.&lt;/p&gt;
+      &lt;/article&gt;
+    &lt;/section&gt;
+
+    &lt;aside&gt;
+      &lt;h2&gt;Contenu annexe&lt;/h2&gt;
+      &lt;p&gt;Liens connexes, publicité, résumé…&lt;/p&gt;
+    &lt;/aside&gt;
+  &lt;/main&gt;
+
+  &lt;footer&gt;
+    &lt;p&gt;&copy; 2026 — Tous droits réservés&lt;/p&gt;
+  &lt;/footer&gt;
+&lt;/body&gt;</code></pre>
+      </div>
+
+      <div class="props-grid">
+        <div class="prop-card"><code>&lt;header&gt;</code><p>En-tête de page ou de section : logo, titre, navigation.</p></div>
+        <div class="prop-card"><code>&lt;nav&gt;</code><p>Bloc de liens de navigation principaux.</p></div>
+        <div class="prop-card"><code>&lt;main&gt;</code><p>Contenu principal, unique par page.</p></div>
+        <div class="prop-card"><code>&lt;section&gt;</code><p>Regroupement thématique de contenu, avec son propre titre.</p></div>
+        <div class="prop-card"><code>&lt;article&gt;</code><p>Contenu indépendant et réutilisable (article, carte produit, post).</p></div>
+        <div class="prop-card"><code>&lt;aside&gt;</code><p>Contenu complémentaire, pas essentiel au propos principal.</p></div>
+        <div class="prop-card"><code>&lt;footer&gt;</code><p>Pied de page ou de section : mentions, contact, liens secondaires.</p></div>
+        <div class="prop-card"><code>&lt;figure&gt; / &lt;figcaption&gt;</code><p>Image (ou schéma) accompagnée de sa légende.</p></div>
+        <div class="prop-card"><code>&lt;details&gt; / &lt;summary&gt;</code><p>Bloc dépliable natif, sans JavaScript.</p></div>
+      </div>
+    </section>
+
+    <!-- 03 TEXTE -->
+    <section class="topic" id="texte">
+      <div class="topic-head">
+        <h2><span class="n">03</span> Texte & typographie</h2>
+        <span class="topic-tag tag-debutant">Débutant</span>
+      </div>
+      <p class="desc">Toutes les balises pour structurer et nuancer du texte.</p>
+
+      <div class="snippet-block">
+        <div class="snippet-bar">
+          <div class="fname"><span class="dots"><span></span><span></span><span></span></span> texte.html</div>
+          <div class="snippet-actions"><button class="btn copy-btn">⧉ Copier</button></div>
+        </div>
+        <pre class="code"><code>&lt;h1&gt;Titre principal (un seul par page)&lt;/h1&gt;
+&lt;h2&gt;Sous-titre&lt;/h2&gt;
+&lt;h3&gt;Titre de niveau 3&lt;/h3&gt;
+
+&lt;p&gt;Un paragraphe avec du texte &lt;strong&gt;important&lt;/strong&gt;,
+du texte &lt;em&gt;en emphase&lt;/em&gt;, et du texte &lt;mark&gt;surligné&lt;/mark&gt;.&lt;/p&gt;
+
+&lt;p&gt;&lt;small&gt;Mention légale ou texte secondaire.&lt;/small&gt;&lt;/p&gt;
+
+&lt;blockquote cite="https://exemple.com"&gt;
+  &lt;p&gt;Une citation longue extraite d'une autre source.&lt;/p&gt;
+  &lt;footer&gt;— &lt;cite&gt;Nom de l'auteur&lt;/cite&gt;&lt;/footer&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Code en ligne : &lt;code&gt;const x = 1;&lt;/code&gt;&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;function bonjour() {
+  console.log("Hello");
+}&lt;/code&gt;&lt;/pre&gt;
+
+&lt;p&gt;&lt;abbr title="HyperText Markup Language"&gt;HTML&lt;/abbr&gt;
+est un langage de balisage.&lt;/p&gt;
+
+&lt;hr&gt;</code></pre>
+      </div>
+    </section>
+
+    <!-- 04 LISTES -->
+    <section class="topic" id="listes">
+      <div class="topic-head">
+        <h2><span class="n">04</span> Listes</h2>
+        <span class="topic-tag tag-debutant">Débutant</span>
+      </div>
+      <p class="desc">Trois types de listes : non ordonnée, ordonnée, et de définitions.</p>
+
+      <div class="snippet-block">
+        <div class="snippet-bar">
+          <div class="fname"><span class="dots"><span></span><span></span><span></span></span> listes.html</div>
+          <div class="snippet-actions"><button class="btn copy-btn">⧉ Copier</button></div>
+        </div>
+        <pre class="code"><code>&lt;!-- Liste à puces --&gt;
+&lt;ul&gt;
+  &lt;li&gt;Premier élément&lt;/li&gt;
+  &lt;li&gt;Deuxième élément&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;!-- Liste numérotée --&gt;
+&lt;ol start="1"&gt;
+  &lt;li&gt;Étape une&lt;/li&gt;
+  &lt;li&gt;Étape deux&lt;/li&gt;
+&lt;/ol&gt;
+
+&lt;!-- Liste de définitions --&gt;
+&lt;dl&gt;
+  &lt;dt&gt;HTML&lt;/dt&gt;
+  &lt;dd&gt;Langage de structuration du contenu web.&lt;/dd&gt;
+  &lt;dt&gt;CSS&lt;/dt&gt;
+  &lt;dd&gt;Langage de mise en forme visuelle.&lt;/dd&gt;
+&lt;/dl&gt;</code></pre>
+      </div>
+    </section>
+
+    <!-- 05 LIENS -->
+    <section class="topic" id="liens">
+      <div class="topic-head">
+        <h2><span class="n">05</span> Liens & navigation</h2>
+        <span class="topic-tag tag-debutant">Débutant</span>
+      </div>
+      <p class="desc">Liens internes, externes, ancres, et fil d'ariane.</p>
+
+      <div class="snippet-block">
+        <div class="snippet-bar">
+          <div class="fname"><span class="dots"><span></span><span></span><span></span></span> liens.html</div>
+          <div class="snippet-actions"><button class="btn copy-btn">⧉ Copier</button></div>
+        </div>
+        <pre class="code"><code>&lt;a href="page.html"&gt;Lien interne&lt;/a&gt;
+&lt;a href="https://exemple.com" target="_blank" rel="noopener noreferrer"&gt;
+  Lien externe (nouvel onglet)
+&lt;/a&gt;
+&lt;a href="#section-2"&gt;Aller à la section 2&lt;/a&gt;
+&lt;a href="mailto:contact@exemple.com"&gt;Envoyer un e-mail&lt;/a&gt;
+&lt;a href="tel:+33612345678"&gt;Appeler&lt;/a&gt;
+
+&lt;!-- Fil d'ariane --&gt;
+&lt;nav aria-label="Fil d'ariane"&gt;
+  &lt;ol&gt;
+    &lt;li&gt;&lt;a href="/"&gt;Accueil&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href="/blog"&gt;Blog&lt;/a&gt;&lt;/li&gt;
+    &lt;li aria-current="page"&gt;Article&lt;/li&gt;
+  &lt;/ol&gt;
+&lt;/nav&gt;
+
+&lt;section id="section-2"&gt;
+  &lt;h2&gt;Section 2&lt;/h2&gt;
+&lt;/section&gt;</code></pre>
+      </div>
+    </section>
+
+    <!-- 06 MEDIAS -->
+    <section class="topic" id="medias">
+      <div class="topic-head">
+        <h2><span class="n">06</span> Images & médias</h2>
+        <span class="topic-tag tag-intermediaire">Intermédiaire</span>
+      </div>
+      <p class="desc">Images responsives, vidéo, audio et contenus embarqués.</p>
+
+      <div class="snippet-block">
+        <div class="snippet-bar">
+          <div class="fname"><span class="dots"><span></span><span></span><span></span></span> medias.html</div>
+          <div class="snippet-actions"><button class="btn copy-btn">⧉ Copier</button></div>
+        </div>
+        <pre class="code"><code>&lt;!-- Image simple --&gt;
+&lt;img src="photo.jpg" alt="Description précise de l'image" width="800" height="500" loading="lazy"&gt;
+
+&lt;!-- Image responsive selon la taille d'écran --&gt;
+&lt;picture&gt;
+  &lt;source media="(max-width: 600px)" srcset="photo-mobile.jpg"&gt;
+  &lt;source media="(min-width: 601px)" srcset="photo-desktop.jpg"&gt;
+  &lt;img src="photo-desktop.jpg" alt="Description"&gt;
+&lt;/picture&gt;
+
+&lt;!-- Image avec légende --&gt;
+&lt;figure&gt;
+  &lt;img src="graphique.png" alt="Graphique des ventes 2026"&gt;
+  &lt;figcaption&gt;Fig. 1 — Évolution des ventes&lt;/figcaption&gt;
+&lt;/figure&gt;
+
+&lt;!-- Vidéo --&gt;
+&lt;video controls width="100%" poster="apercu.jpg"&gt;
+  &lt;source src="video.mp4" type="video/mp4"&gt;
+  &lt;source src="video.webm" type="video/webm"&gt;
+  Votre navigateur ne supporte pas la vidéo.
+&lt;/video&gt;
+
+&lt;!-- Audio --&gt;
+&lt;audio controls&gt;
+  &lt;source src="son.mp3" type="audio/mpeg"&gt;
+&lt;/audio&gt;
+
+&lt;!-- Contenu embarqué (carte, vidéo YouTube…) --&gt;
+&lt;iframe src="https://exemple.com/carte" title="Carte de localisation" loading="lazy"&gt;&lt;/iframe&gt;</code></pre>
+      </div>
+      <div class="notes">
+        <div class="note"><span class="k">alt</span> Obligatoire : décrit l'image pour les lecteurs d'écran et le SEO.</div>
+        <div class="note"><span class="k">loading="lazy"</span> Retarde le chargement des images hors écran : gain de performance.</div>
+        <div class="note"><span class="k">width / height</span> Évite le décalage de mise en page (CLS) pendant le chargement.</div>
+      </div>
+    </section>
+
+    <!-- 07 TABLEAUX -->
+    <section class="topic" id="tableaux">
+      <div class="topic-head">
+        <h2><span class="n">07</span> Tableaux</h2>
+        <span class="topic-tag tag-intermediaire">Intermédiaire</span>
+      </div>
+      <p class="desc">Structure complète d'un tableau de données, accessible et lisible.</p>
+
+      <div class="snippet-block">
+        <div class="snippet-bar">
+          <div class="fname"><span class="dots"><span></span><span></span><span></span></span> tableau.html</div>
+          <div class="snippet-actions"><button class="btn copy-btn">⧉ Copier</button></div>
+        </div>
+        <pre class="code"><code>&lt;table&gt;
+  &lt;caption&gt;Tarifs des formules&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th scope="col"&gt;Formule&lt;/th&gt;
+      &lt;th scope="col"&gt;Prix&lt;/th&gt;
+      &lt;th scope="col"&gt;Utilisateurs&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;th scope="row"&gt;Starter&lt;/th&gt;
+      &lt;td&gt;0 €&lt;/td&gt;
+      &lt;td&gt;1&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;th scope="row"&gt;Pro&lt;/th&gt;
+      &lt;td&gt;19 €&lt;/td&gt;
+      &lt;td&gt;5&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;th scope="row"&gt;Équipe&lt;/th&gt;
+      &lt;td colspan="2"&gt;Sur devis&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+  &lt;tfoot&gt;
+    &lt;tr&gt;
+      &lt;td colspan="3"&gt;Prix hors taxes&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tfoot&gt;
+&lt;/table&gt;</code></pre>
+      </div>
+    </section>
+
+    <!-- 08 FORMULAIRES -->
+    <section class="topic" id="formulaires">
+      <div class="topic-head">
+        <h2><span class="n">08</span> Formulaires</h2>
+        <span class="topic-tag tag-intermediaire">Intermédiaire</span>
+      </div>
+      <p class="desc">Tous les types de champs courants, avec validation native.</p>
+
+      <div class="snippet-block">
+        <div class="snippet-bar">
+          <div class="fname"><span class="dots"><span></span><span></span><span></span></span> formulaire.html</div>
+          <div class="snippet-actions"><button class="btn copy-btn">⧉ Copier</button></div>
+        </div>
+        <pre class="code"><code>&lt;form action="/envoyer" method="post"&gt;
+  &lt;fieldset&gt;
+    &lt;legend&gt;Vos informations&lt;/legend&gt;
+
+    &lt;label for="nom"&gt;Nom&lt;/label&gt;
+    &lt;input type="text" id="nom" name="nom" required minlength="2"&gt;
+
+    &lt;label for="email"&gt;E-mail&lt;/label&gt;
+    &lt;input type="email" id="email" name="email" required&gt;
+
+    &lt;label for="tel"&gt;Téléphone&lt;/label&gt;
+    &lt;input type="tel" id="tel" name="tel" pattern="[0-9]{10}"&gt;
+
+    &lt;label for="age"&gt;Âge&lt;/label&gt;
+    &lt;input type="number" id="age" name="age" min="18" max="99"&gt;
+
+    &lt;label for="naissance"&gt;Date de naissance&lt;/label&gt;
+    &lt;input type="date" id="naissance" name="naissance"&gt;
+
+    &lt;label for="sujet"&gt;Sujet&lt;/label&gt;
+    &lt;select id="sujet" name="sujet"&gt;
+      &lt;option value=""&gt;— Choisir —&lt;/option&gt;
+      &lt;option value="devis"&gt;Demande de devis&lt;/option&gt;
+      &lt;option value="support"&gt;Support&lt;/option&gt;
+    &lt;/select&gt;
+
+    &lt;label for="message"&gt;Message&lt;/label&gt;
+    &lt;textarea id="message" name="message" rows="5"&gt;&lt;/textarea&gt;
+
+    &lt;fieldset&gt;
+      &lt;legend&gt;Préférence de contact&lt;/legend&gt;
+      &lt;input type="radio" id="c1" name="contact" value="email" checked&gt;
+      &lt;label for="c1"&gt;E-mail&lt;/label&gt;
+      &lt;input type="radio" id="c2" name="contact" value="tel"&gt;
+      &lt;label for="c2"&gt;Téléphone&lt;/label&gt;
+    &lt;/fieldset&gt;
+
+    &lt;input type="checkbox" id="cgu" name="cgu" required&gt;
+    &lt;label for="cgu"&gt;J'accepte les conditions&lt;/label&gt;
+
+    &lt;label for="fichier"&gt;Pièce jointe&lt;/label&gt;
+    &lt;input type="file" id="fichier" name="fichier" accept=".pdf,.jpg"&gt;
+
+    &lt;label for="niveau"&gt;Satisfaction&lt;/label&gt;
+    &lt;input type="range" id="niveau" name="niveau" min="0" max="10"&gt;
+
+    &lt;button type="submit"&gt;Envoyer&lt;/button&gt;
+    &lt;button type="reset"&gt;Réinitialiser&lt;/button&gt;
+  &lt;/fieldset&gt;
+&lt;/form&gt;</code></pre>
+      </div>
+      <div class="notes">
+        <div class="note"><span class="k">for / id</span> Relie chaque &lt;label&gt; à son champ : clic et lecteurs d'écran.</div>
+        <div class="note"><span class="k">required, pattern, min/max</span> Validation native, sans JavaScript.</div>
+      </div>
+    </section>
+
+    <!-- 09 FLEXBOX -->
+    <section class="topic" id="flexbox">
+      <div class="topic-head">
+        <h2><span class="n">09</span> Flexbox</h2>
+        <span class="topic-tag tag-pro">Mise en page</span>
+      </div>
+      <p class="desc">Aligner des éléments sur un axe : barres de navigation, cartes, centrage.</p>
+
+      <div class="snippet-block">
+        <div class="snippet-bar">
+          <div class="fname"><span class="dots"><span></span><span></span><span></span></span> flexbox.css</div>
+          <div class="snippet-actions"><button class="btn copy-btn">⧉ Copier</button></div>
+        </div>
+        <pre class="code"><code>.conteneur {
+  display: flex;
+  justify-content: space-between; /* axe principal */
+  align-items: center;            /* axe secondaire */
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.carte {
+  flex: 1 1 260px; /* grandir, rétrécir, base de 260px */
+}
+
+/* Centrer parfaitement un élément */
+.centre {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}</code></pre>
+      </div>
+      <div class="props-grid">
+        <div class="prop-card"><code>justify-content</code><p>Alignement sur l'axe principal : flex-start, center, space-between…</p></div>
+        <div class="prop-card"><code>align-items</code><p>Alignement sur l'axe secondaire : stretch, center, flex-end…</p></div>
+        <div class="prop-card"><code>flex-wrap</code><p>Autorise le retour à la ligne des éléments.</p></div>
+        <div class="prop-card"><code>gap</code><p>Espace entre les éléments, sans marges manuelles.</p></div>
+        <div class="prop-card"><code>flex: grow shrink basis</code><p>Contrôle comment un élément grandit ou rétrécit.</p></div>
+      </div>
+    </section>
+
+    <!-- 10 GRID -->
+    <section class="topic" id="grid">
+      <div class="topic-head">
+        <h2><span class="n">10</span> CSS Grid</h2>
+        <span class="topic-tag tag-pro">Mise en page</span>
+      </div>
+      <p class="desc">Grilles à deux dimensions : mise en page complète, galeries, dashboards.</p>
+
+      <div class="snippet-block">
+        <div class="snippet-bar">
+          <div class="fname"><span class="dots"><span></span><span></span><span></span></span> grid.css</div>
+          <div class="snippet-actions"><button class="btn copy-btn">⧉ Copier</button></div>
+        </div>
+        <pre class="code"><code>.page {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  grid-template-areas:
+    "sidebar header"
+    "sidebar main"
+    "sidebar footer";
+  min-height: 100vh;
+}
+
+header { grid-area: header; }
+aside  { grid-area: sidebar; }
+main   { grid-area: main; }
+footer { grid-area: footer; }
+
+/* Galerie responsive automatique */
+.galerie {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- 11 RESPONSIVE -->
+    <section class="topic" id="responsive">
+      <div class="topic-head">
+        <h2><span class="n">11</span> Responsive design</h2>
+        <span class="topic-tag tag-pro">Mise en page</span>
+      </div>
+      <p class="desc">Adapter la mise en page à toutes les tailles d'écran, du mobile au grand desktop.</p>
+
+      <div class="snippet-block">
+        <div class="snippet-bar">
+          <div class="fname"><span class="dots"><span></span><span></span><span></span></span> responsive.css</div>
+          <div class="snippet-actions"><button class="btn copy-btn">⧉ Copier</button></div>
+        </div>
+        <pre class="code"><code>/* Mobile-first : le style de base cible le mobile */
+.conteneur {
+  padding: 16px;
+  font-size: 15px;
+}
+
+/* Tablette */
+@media (min-width: 768px) {
+  .conteneur { padding: 32px; font-size: 16px; }
+  .grille { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Desktop */
+@media (min-width: 1200px) {
+  .conteneur { padding: 48px; max-width: 1140px; margin: 0 auto; }
+  .grille { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Unités fluides : s'adaptent sans media query */
+h1 { font-size: clamp(24px, 4vw, 48px); }</code></pre>
+      </div>
+      <div class="notes">
+        <div class="note"><span class="k">mobile-first</span> On code pour le petit écran d'abord, puis on enrichit vers le grand.</div>
+        <div class="note"><span class="k">clamp(min, idéal, max)</span> Une valeur fluide entre deux bornes, sans media query.</div>
+      </div>
+    </section>
+
+    <!-- 12 SEO -->
+    <section class="topic" id="seo">
+      <div class="topic-head">
+        <h2><span class="n">12</span> SEO & meta tags</h2>
+        <span class="topic-tag tag-pro">Pro</span>
+      </div>
+      <p class="desc">Les balises &lt;head&gt; qui déterminent le référencement et l'aperçu sur les réseaux sociaux.</p>
+
+      <div class="snippet-block">
+        <div class="snippet-bar">
+          <div class="fname"><span class="dots"><span></span><span></span><span></span></span> seo-head.html</div>
+          <div class="snippet-actions"><button class="btn copy-btn">⧉ Copier</button></div>
+        </div>
+        <pre class="code"><code>&lt;title&gt;Nom du produit — Description courte et unique&lt;/title&gt;
+&lt;meta name="description" content="Résumé de 150-160 caractères qui donne envie de cliquer."&gt;
+&lt;link rel="canonical" href="https://exemple.com/page"&gt;
+&lt;meta name="robots" content="index, follow"&gt;
+
+&lt;!-- Icône --&gt;
+&lt;link rel="icon" type="image/png" href="/favicon.png"&gt;
+
+&lt;!-- Partage Facebook / LinkedIn (Open Graph) --&gt;
+&lt;meta property="og:title" content="Nom du produit"&gt;
+&lt;meta property="og:description" content="Résumé pour le partage social."&gt;
+&lt;meta property="og:image" content="https://exemple.com/apercu.jpg"&gt;
+&lt;meta property="og:url" content="https://exemple.com/page"&gt;
+&lt;meta property="og:type" content="website"&gt;
+
+&lt;!-- Partage Twitter / X --&gt;
+&lt;meta name="twitter:card" content="summary_large_image"&gt;
+&lt;meta name="twitter:title" content="Nom du produit"&gt;
+&lt;meta name="twitter:description" content="Résumé pour le partage social."&gt;</code></pre>
+      </div>
+    </section>
+
+    <!-- 13 ACCESSIBILITE -->
+    <section class="topic" id="accessibilite">
+      <div class="topic-head">
+        <h2><span class="n">13</span> Accessibilité</h2>
+        <span class="topic-tag tag-pro">Pro</span>
+      </div>
+      <p class="desc">Rendre le site utilisable par tous, y compris au clavier et aux lecteurs d'écran.</p>
+
+      <div class="snippet-block">
+        <div class="snippet-bar">
+          <div class="fname"><span class="dots"><span></span><span></span><span></span></span> accessibilite.html</div>
+          <div class="snippet-actions"><button class="btn copy-btn">⧉ Copier</button></div>
+        </div>
+        <pre class="code"><code>&lt;!-- Lien d'évitement, premier élément du body --&gt;
+&lt;a class="skip-link" href="#contenu"&gt;Aller au contenu&lt;/a&gt;
+
+&lt;!-- Bouton icône : toujours un libellé --&gt;
+&lt;button aria-label="Fermer la fenêtre"&gt;✕&lt;/button&gt;
+
+&lt;!-- Image décorative, ignorée par les lecteurs d'écran --&gt;
+&lt;img src="motif.svg" alt=""&gt;
+
+&lt;!-- Zone qui annonce ses mises à jour (ex : messages d'erreur) --&gt;
+&lt;div role="alert" aria-live="assertive"&gt;
+  Le formulaire contient une erreur.
+&lt;/div&gt;
+
+&lt;main id="contenu"&gt;
+  &lt;h1&gt;Un seul h1 par page, dans l'ordre logique&lt;/h1&gt;
+&lt;/main&gt;</code></pre>
+      </div>
+      <div class="notes">
+        <div class="note"><span class="k">contraste</span> Viser un ratio d'au moins 4.5:1 entre texte et fond.</div>
+        <div class="note"><span class="k">focus visible</span> Ne jamais retirer l'outline au clavier sans le remplacer.</div>
+        <div class="note"><span class="k">hiérarchie des titres</span> h1 → h2 → h3, sans sauter de niveau.</div>
+      </div>
+    </section>
+
+    <!-- 14 TEMPLATES -->
+    <section class="topic" id="templates">
+      <div class="topic-head">
+        <h2><span class="n">14</span> Templates complets</h2>
+        <span class="topic-tag tag-pro">Pro</span>
+      </div>
+      <p class="desc">Des pages entières prêtes à copier, qui combinent toutes les structures ci-dessus. Cliquez sur « Aperçu » pour voir le rendu.</p>
+
+      <div class="template-grid">
+        <div class="template-card">
+          <h3>🚀 Landing page</h3>
+          <p>Hero, sections avantages, tarifs, appel à l'action, footer.</p>
+          <button class="btn btn-amber preview-btn" data-target="tpl-landing">▶ Aperçu</button>
+        </div>
+        <div class="template-card">
+          <h3>🧑‍🎨 Portfolio</h3>
+          <p>Présentation, grille de projets, compétences, contact.</p>
+          <button class="btn btn-amber preview-btn" data-target="tpl-portfolio">▶ Aperçu</button>
+        </div>
+        <div class="template-card">
+          <h3>📰 Article de blog</h3>
+          <p>En-tête d'article, contenu structuré, articles liés.</p>
+          <button class="btn btn-amber preview-btn" data-target="tpl-blog">▶ Aperçu</button>
+        </div>
+        <div class="template-card">
+          <h3>🛒 Fiche produit e-commerce</h3>
+          <p>Galerie image, prix, options, avis clients, ajout au panier.</p>
+          <button class="btn btn-amber preview-btn" data-target="tpl-shop">▶ Aperçu</button>
+        </div>
+      </div>
+
+      <!-- Landing -->
+      <h3 style="font-family:var(--display); font-size:15px; margin:32px 0 10px; color:var(--ink-dim);">Landing page — code complet</h3>
+      <div class="snippet-block">
+        <div class="snippet-bar">
+          <div class="fname"><span class="dots"><span></span><span></span><span></span></span> landing.html</div>
+          <div class="snippet-actions">
+            <button class="btn preview-btn" data-target="tpl-landing">▶ Aperçu</button>
+            <button class="btn copy-btn">⧉ Copier</button>
+          </div>
+        </div>
+        <pre class="code" id="tpl-landing"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+&lt;title&gt;Nova — Gérez vos projets simplement&lt;/title&gt;
+&lt;style&gt;
+  body{font-family:system-ui,sans-serif;margin:0;color:#1a1a1a;}
+  header{display:flex;justify-content:space-between;align-items:center;padding:20px 6%;}
+  nav a{margin-left:20px;text-decoration:none;color:#1a1a1a;}
+  .hero{text-align:center;padding:80px 6%;background:#f5f3ef;}
+  .hero h1{font-size:clamp(28px,5vw,48px);margin-bottom:16px;}
+  .hero p{max-width:520px;margin:0 auto 28px;color:#555;}
+  .btn{display:inline-block;padding:14px 28px;background:#1a1a1a;color:#fff;border-radius:6px;text-decoration:none;}
+  .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;padding:64px 6%;}
+  .feature{padding:24px;border:1px solid #eee;border-radius:8px;}
+  .pricing{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;padding:64px 6%;background:#fafafa;}
+  .plan{border:1px solid #eee;border-radius:8px;padding:32px;width:260px;text-align:center;}
+  footer{text-align:center;padding:32px;color:#888;font-size:14px;}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;
+    &lt;strong&gt;Nova&lt;/strong&gt;
+    &lt;nav&gt;
+      &lt;a href="#fonctionnalites"&gt;Fonctionnalités&lt;/a&gt;
+      &lt;a href="#tarifs"&gt;Tarifs&lt;/a&gt;
+      &lt;a href="#contact"&gt;Contact&lt;/a&gt;
+    &lt;/nav&gt;
+  &lt;/header&gt;
+
+  &lt;section class="hero"&gt;
+    &lt;h1&gt;Gérez vos projets sans friction&lt;/h1&gt;
+    &lt;p&gt;Nova réunit vos tâches, vos échéances et votre équipe dans un seul espace clair.&lt;/p&gt;
+    &lt;a class="btn" href="#tarifs"&gt;Commencer gratuitement&lt;/a&gt;
+  &lt;/section&gt;
+
+  &lt;section class="features" id="fonctionnalites"&gt;
+    &lt;article class="feature"&gt;
+      &lt;h3&gt;Tâches claires&lt;/h3&gt;
+      &lt;p&gt;Organisez votre travail par priorité et par échéance.&lt;/p&gt;
+    &lt;/article&gt;
+    &lt;article class="feature"&gt;
+      &lt;h3&gt;Collaboration&lt;/h3&gt;
+      &lt;p&gt;Travaillez à plusieurs sur un même projet, en temps réel.&lt;/p&gt;
+    &lt;/article&gt;
+    &lt;article class="feature"&gt;
+      &lt;h3&gt;Rapports&lt;/h3&gt;
+      &lt;p&gt;Suivez l'avancement grâce à des tableaux de bord simples.&lt;/p&gt;
+    &lt;/article&gt;
+  &lt;/section&gt;
+
+  &lt;section class="pricing" id="tarifs"&gt;
+    &lt;div class="plan"&gt;
+      &lt;h3&gt;Gratuit&lt;/h3&gt;
+      &lt;p&gt;0 €/mois&lt;/p&gt;
+      &lt;a class="btn" href="#"&gt;Choisir&lt;/a&gt;
+    &lt;/div&gt;
+    &lt;div class="plan"&gt;
+      &lt;h3&gt;Pro&lt;/h3&gt;
+      &lt;p&gt;12 €/mois&lt;/p&gt;
+      &lt;a class="btn" href="#"&gt;Choisir&lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;footer id="contact"&gt;
+    &lt;p&gt;&copy; 2026 Nova. Tous droits réservés.&lt;/p&gt;
+  &lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <!-- Portfolio -->
+      <h3 style="font-family:var(--display); font-size:15px; margin:32px 0 10px; color:var(--ink-dim);">Portfolio — code complet</h3>
+      <div class="snippet-block">
+        <div class="snippet-bar">
+          <div class="fname"><span class="dots"><span></span><span></span><span></span></span> portfolio.html</div>
+          <div class="snippet-actions">
+            <button class="btn preview-btn" data-target="tpl-portfolio">▶ Aperçu</button>
+            <button class="btn copy-btn">⧉ Copier</button>
+          </div>
+        </div>
+        <pre class="code" id="tpl-portfolio"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+&lt;title&gt;Léa Martin — Designer&lt;/title&gt;
+&lt;style&gt;
+  body{font-family:Georgia,serif;margin:0;background:#111;color:#eee;}
+  header{padding:60px 8% 20px;}
+  header h1{font-size:42px;margin:0 0 8px;}
+  header p{color:#999;font-family:system-ui,sans-serif;}
+  .projets{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;padding:40px 8%;}
+  .projet{background:#1c1c1c;border-radius:8px;overflow:hidden;}
+  .projet .vignette{height:160px;background:linear-gradient(135deg,#444,#222);}
+  .projet h3{padding:16px 16px 4px;font-size:18px;}
+  .projet p{padding:0 16px 16px;color:#999;font-family:system-ui,sans-serif;font-size:14px;}
+  .competences{padding:40px 8%;display:flex;gap:10px;flex-wrap:wrap;}
+  .competences span{border:1px solid #444;border-radius:20px;padding:6px 14px;font-family:system-ui,sans-serif;font-size:13px;}
+  footer{padding:40px 8%;font-family:system-ui,sans-serif;color:#999;}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;
+    &lt;h1&gt;Léa Martin&lt;/h1&gt;
+    &lt;p&gt;Designer produit — identités visuelles &amp; interfaces&lt;/p&gt;
+  &lt;/header&gt;
+
+  &lt;main&gt;
+    &lt;section class="projets" aria-label="Projets"&gt;
+      &lt;article class="projet"&gt;
+        &lt;div class="vignette"&gt;&lt;/div&gt;
+        &lt;h3&gt;Identité — Studio Verre&lt;/h3&gt;
+        &lt;p&gt;Charte graphique complète pour un atelier de céramique.&lt;/p&gt;
+      &lt;/article&gt;
+      &lt;article class="projet"&gt;
+        &lt;div class="vignette"&gt;&lt;/div&gt;
+        &lt;h3&gt;App mobile — Marée&lt;/h3&gt;
+        &lt;p&gt;Interface de suivi des marées pour surfeurs.&lt;/p&gt;
+      &lt;/article&gt;
+    &lt;/section&gt;
+
+    &lt;section class="competences" aria-label="Compétences"&gt;
+      &lt;span&gt;Direction artistique&lt;/span&gt;
+      &lt;span&gt;UI Design&lt;/span&gt;
+      &lt;span&gt;Prototypage&lt;/span&gt;
+      &lt;span&gt;Illustration&lt;/span&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+
+  &lt;footer&gt;
+    &lt;p&gt;contact@leamartin.design&lt;/p&gt;
+  &lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <!-- Blog -->
+      <h3 style="font-family:var(--display); font-size:15px; margin:32px 0 10px; color:var(--ink-dim);">Article de blog — code complet</h3>
+      <div class="snippet-block">
+        <div class="snippet-bar">
+          <div class="fname"><span class="dots"><span></span><span></span><span></span></span> article.html</div>
+          <div class="snippet-actions">
+            <button class="btn preview-btn" data-target="tpl-blog">▶ Aperçu</button>
+            <button class="btn copy-btn">⧉ Copier</button>
+          </div>
+        </div>
+        <pre class="code" id="tpl-blog"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+&lt;title&gt;Pourquoi apprendre le HTML en premier — Blog&lt;/title&gt;
+&lt;style&gt;
+  body{font-family:'Georgia',serif;max-width:680px;margin:0 auto;padding:60px 20px;color:#222;line-height:1.7;}
+  header{margin-bottom:40px;}
+  header p{font-family:system-ui,sans-serif;color:#888;font-size:14px;}
+  h1{font-family:system-ui,sans-serif;font-size:32px;line-height:1.2;}
+  article p{margin-bottom:18px;}
+  blockquote{border-left:3px solid #ccc;padding-left:16px;color:#555;font-style:italic;margin:24px 0;}
+  .lies{margin-top:60px;border-top:1px solid #eee;padding-top:24px;font-family:system-ui,sans-serif;}
+  .lies ul{list-style:none;padding:0;}
+  .lies li{margin-bottom:10px;}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;
+    &lt;p&gt;Développement web · 6 min de lecture&lt;/p&gt;
+    &lt;h1&gt;Pourquoi apprendre le HTML en premier&lt;/h1&gt;
+    &lt;p&gt;Publié le 12 mars 2026 par Sami K.&lt;/p&gt;
+  &lt;/header&gt;
+
+  &lt;article&gt;
+    &lt;p&gt;Avant tout framework, il y a une structure. Le HTML est le squelette sur lequel repose chaque page que vous visitez.&lt;/p&gt;
+    &lt;p&gt;Comprendre les balises sémantiques, c'est apprendre à donner du sens à son contenu — pas seulement à l'afficher.&lt;/p&gt;
+    &lt;blockquote&gt;« Le meilleur code CSS ne sauve jamais un mauvais HTML. »&lt;/blockquote&gt;
+    &lt;p&gt;C'est cette base qui rend ensuite le CSS et le JavaScript plus simples à écrire, et le site plus accessible à tous.&lt;/p&gt;
+  &lt;/article&gt;
+
+  &lt;aside class="lies"&gt;
+    &lt;h2&gt;À lire aussi&lt;/h2&gt;
+    &lt;ul&gt;
+      &lt;li&gt;&lt;a href="#"&gt;Comprendre le CSS Grid en 5 minutes&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href="#"&gt;Les balises d'accessibilité essentielles&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/aside&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+
+      <!-- Shop -->
+      <h3 style="font-family:var(--display); font-size:15px; margin:32px 0 10px; color:var(--ink-dim);">Fiche produit e-commerce — code complet</h3>
+      <div class="snippet-block">
+        <div class="snippet-bar">
+          <div class="fname"><span class="dots"><span></span><span></span><span></span></span> produit.html</div>
+          <div class="snippet-actions">
+            <button class="btn preview-btn" data-target="tpl-shop">▶ Aperçu</button>
+            <button class="btn copy-btn">⧉ Copier</button>
+          </div>
+        </div>
+        <pre class="code" id="tpl-shop"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+&lt;title&gt;Théière en grès — Atelier Nord&lt;/title&gt;
+&lt;style&gt;
+  body{font-family:system-ui,sans-serif;margin:0;color:#222;}
+  .produit{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:40px 6%;}
+  @media (max-width:700px){.produit{grid-template-columns:1fr;}}
+  .galerie{background:#f0ede8;border-radius:8px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;color:#999;}
+  .prix{font-size:28px;margin:12px 0;}
+  .options label{display:block;margin:10px 0 4px;font-size:14px;color:#555;}
+  select{padding:8px;border-radius:6px;border:1px solid #ccc;width:100%;max-width:260px;}
+  .btn-panier{margin-top:20px;padding:14px 28px;background:#222;color:#fff;border:none;border-radius:6px;font-size:15px;cursor:pointer;}
+  .avis{padding:0 6% 60px;max-width:600px;}
+  .avis article{border-top:1px solid #eee;padding:16px 0;}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main class="produit"&gt;
+    &lt;figure class="galerie"&gt;
+      &lt;img src="" alt="Théière en grès émaillé, coloris terracotta"&gt;
+      &lt;span&gt;Photo produit&lt;/span&gt;
+    &lt;/figure&gt;
+
+    &lt;section&gt;
+      &lt;h1&gt;Théière en grès émaillé&lt;/h1&gt;
+      &lt;p class="prix"&gt;42,00 €&lt;/p&gt;
+      &lt;p&gt;Pièce tournée à la main, capacité 1L, coloris terracotta.&lt;/p&gt;
+
+      &lt;form class="options"&gt;
+        &lt;label for="coloris"&gt;Coloris&lt;/label&gt;
+        &lt;select id="coloris" name="coloris"&gt;
+          &lt;option&gt;Terracotta&lt;/option&gt;
+          &lt;option&gt;Sauge&lt;/option&gt;
+          &lt;option&gt;Ardoise&lt;/option&gt;
+        &lt;/select&gt;
+
+        &lt;button type="submit" class="btn-panier"&gt;Ajouter au panier&lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+
+  &lt;section class="avis" aria-label="Avis clients"&gt;
+    &lt;h2&gt;Avis clients&lt;/h2&gt;
+    &lt;article&gt;
+      &lt;p&gt;★★★★★ — « Magnifique, exactement comme sur la photo. »&lt;/p&gt;
+      &lt;p&gt;&lt;small&gt;Camille, achat vérifié&lt;/small&gt;&lt;/p&gt;
+    &lt;/article&gt;
+  &lt;/section&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </section>
+
+    <p style="color:var(--ink-faint); font-family:var(--mono); font-size:12px; text-align:center; margin-top:60px;">— fin du plan —</p>
+  </main>
+</div>
+
+<footer>PlanHTML · référence pratique pour construire des pages HTML, du débutant au pro.</footer>
+
+<!-- Modal aperçu -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-bar">
+      <span>Aperçu en direct</span>
+      <button id="modalClose" aria-label="Fermer">✕</button>
+    </div>
+    <iframe id="previewFrame" title="Aperçu du template"></iframe>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Mobile sidebar toggle
+  const sidebar = document.getElementById('sidebar');
+  const menuToggle = document.getElementById('menuToggle');
+  const scrim = document.getElementById('scrim');
+  function openMenu(){ sidebar.classList.add('open'); scrim.classList.add('show'); }
+  function closeMenu(){ sidebar.classList.remove('open'); scrim.classList.remove('show'); }
+  menuToggle.addEventListener('click', () => sidebar.classList.contains('open') ? closeMenu() : openMenu());
+  scrim.addEventListener('click', closeMenu);
+  document.querySelectorAll('.nav-link').forEach(a => a.addEventListener('click', closeMenu));
+
+  // Active link on scroll
+  const links = document.querySelectorAll('.nav-link');
+  const sections = [...document.querySelectorAll('section.topic')];
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        links.forEach(l => l.classList.remove('active'));
+        const id = entry.target.getAttribute('id');
+        const link = document.querySelector('.nav-link[href="#' + id + '"]');
+        if(link) link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-15% 0px -70% 0px' });
+  sections.forEach(s => io.observe(s));
+
+  // Search filter
+  const searchInput = document.getElementById('searchInput');
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    sections.forEach(sec => {
+      const text = sec.textContent.toLowerCase();
+      sec.style.display = (q === '' || text.includes(q)) ? '' : 'none';
+    });
+    links.forEach(link => {
+      const id = link.getAttribute('href').slice(1);
+      const sec = document.getElementById(id);
+      link.parentElement && (link.style.display = (!sec || sec.style.display !== 'none') ? '' : 'none');
+    });
+  });
+
+  // Copy buttons
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const block = btn.closest('.snippet-block');
+      const codeEl = block.querySelector('pre.code code');
+      const text = codeEl.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btn.textContent;
+        btn.textContent = '✓ Copié';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = original; btn.classList.remove('copied'); }, 1600);
+      });
+    });
+  });
+
+  // Preview modal
+  const overlay = document.getElementById('modalOverlay');
+  const frame = document.getElementById('previewFrame');
+  const modalClose = document.getElementById('modalClose');
+  document.querySelectorAll('.preview-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-target');
+      const codeEl = document.querySelector('#' + targetId + ' code');
+      if(!codeEl) return;
+      frame.srcdoc = codeEl.textContent;
+      overlay.classList.add('show');
+    });
+  });
+  modalClose.addEventListener('click', () => overlay.classList.remove('show'));
+  overlay.addEventListener('click', (e) => { if(e.target === overlay) overlay.classList.remove('show'); });
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape') overlay.classList.remove('show'); });
+})();
+</script>
+</body>
+</html>
